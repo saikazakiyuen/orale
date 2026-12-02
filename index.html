@@ -26,9 +26,10 @@
       flex-direction: column;
     }
 
+    /* ヘッダー */
     header {
       width: 100%;
-      max-width: 960px;
+      max-width: 1264px;
       margin: 0 auto;
       padding: 2.5rem 2rem 1rem;
       display: flex;
@@ -44,6 +45,12 @@
       text-decoration: none;
     }
 
+    .header-right {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+    }
+
     .page-counter {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -51,10 +58,27 @@
       letter-spacing: 0.1em;
     }
 
+    .index-toggle-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-color);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      padding: 0.35rem 0.85rem;
+      cursor: pointer;
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+
+    .index-toggle-btn:hover {
+      opacity: 0.65;
+    }
+
+    /* 1枚表示エリア */
     main {
       flex: 1;
       width: 100%;
-      max-width: 840px;
+      max-width: 1264px;
       margin: 0 auto;
       padding: 1.5rem 2rem 3rem;
       display: flex;
@@ -65,24 +89,25 @@
     .entry { opacity: 1; transition: opacity 0.25s ease; }
     .entry.is-fading { opacity: 0; }
 
+    /* 常に正方形を維持する白い枠（1画面に収めつつ最大1200px） */
     .photo-frame {
       width: 100%;
+      max-width: min(1200px, 70vh);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 2rem;
       background-color: var(--surface-color);
-      padding: 12px;
       border: 1px solid var(--border-color);
-      margin-bottom: 2rem;
+      padding: 24px;
       display: flex;
       justify-content: center;
       align-items: center;
     }
 
     .photo-frame img {
-      display: block;
-      max-width: 100%;
-      max-height: 60vh;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
+      display: block;
     }
 
     .caption { max-width: 640px; margin: 0 auto; width: 100%; }
@@ -102,6 +127,7 @@
     .entry-meta { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.05em; }
     .entry-text { font-size: 0.92rem; color: #444444; white-space: pre-wrap; }
 
+    /* ページ送りナビゲーション */
     nav {
       width: 100%;
       max-width: 840px;
@@ -127,11 +153,91 @@
     .nav-btn:disabled { color: #cccccc; cursor: default; }
     .nav-hint { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.05em; }
 
+    /* サムネイル一覧（グリッド表示） */
+    .index-view {
+      flex: 1;
+      width: 100%;
+      max-width: 1264px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 4rem;
+    }
+
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2rem 1.5rem;
+    }
+
+    .thumb-card {
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+
+    .thumb-card:hover {
+      opacity: 0.65;
+    }
+
+    .thumb-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      margin-bottom: 0.65rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .thumb-card.is-current .thumb-frame {
+      border-color: var(--text-main);
+    }
+
+    .thumb-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .thumb-meta {
+      display: flex;
+      gap: 0.5rem;
+      align-items: baseline;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .thumb-num {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+    }
+
+    .thumb-title {
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 非表示ユーティリティ */
+    .is-hidden {
+      display: none !important;
+    }
+
     @media (max-width: 600px) {
       header { padding: 1.5rem 1.25rem 0.5rem; }
       main { padding: 1rem 1.25rem 2rem; }
       nav { padding: 0 1.25rem 2rem; }
-      .photo-frame { padding: 6px; margin-bottom: 1.5rem; }
+      .index-view { padding: 1rem 1.25rem 3rem; }
+      .photo-frame { padding: 12px; margin-bottom: 1.5rem; }
+      .index-grid { grid-template-columns: repeat(2, 1fr); gap: 1.25rem 0.75rem; }
       .nav-hint { display: none; }
     }
   </style>
@@ -139,11 +245,15 @@
 <body>
 
   <header>
-    <a href="#1" class="site-title">ARCHIVE NOTE</a>
-    <div class="page-counter" id="counter">00 / 00</div>
+    <a href="#1" class="site-title" id="siteTitle">ARCHIVE NOTE</a>
+    <div class="header-right">
+      <div class="page-counter" id="counter">00 / 00</div>
+      <button class="index-toggle-btn" id="indexToggleBtn" aria-expanded="false">INDEX</button>
+    </div>
   </header>
 
-  <main>
+  <!-- 1枚表示ビュー -->
+  <main id="singleView">
     <article class="entry" id="entry">
       <div class="photo-frame">
         <img id="photo" src="" alt="">
@@ -158,17 +268,29 @@
     </article>
   </main>
 
-  <nav aria-label="ページ移動">
+  <nav id="pagerNav" aria-label="ページ移動">
     <button class="nav-btn" id="prevBtn">← PREV</button>
     <span class="nav-hint">← / → キーでも移動できます</span>
     <button class="nav-btn" id="nextBtn">NEXT →</button>
   </nav>
+
+  <!-- サムネイル一覧ビュー -->
+  <section class="index-view is-hidden" id="indexView" aria-label="写真一覧">
+    <div class="index-grid" id="indexGrid"></div>
+  </section>
 
   <!-- GitHub Actionsで自動生成されるデータファイル -->
   <script src="data.js"></script>
 
   <script>
     const list = (typeof items !== "undefined" && Array.isArray(items)) ? items : [];
+    const singleView = document.getElementById("singleView");
+    const pagerNav = document.getElementById("pagerNav");
+    const indexView = document.getElementById("indexView");
+    const indexGrid = document.getElementById("indexGrid");
+    const indexToggleBtn = document.getElementById("indexToggleBtn");
+    const siteTitle = document.getElementById("siteTitle");
+
     const entryEl = document.getElementById("entry");
     const photoEl = document.getElementById("photo");
     const titleEl = document.getElementById("title");
@@ -179,9 +301,57 @@
     const nextBtn = document.getElementById("nextBtn");
 
     let currentIndex = 0;
+    let isIndexOpen = false;
 
     function padZero(num) {
       return String(num).padStart(2, "0");
+    }
+
+    // サムネイル一覧を生成
+    function buildIndexGrid() {
+      indexGrid.innerHTML = "";
+      list.forEach((item, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "thumb-card";
+        card.dataset.index = idx;
+        card.innerHTML = `
+          <div class="thumb-frame">
+            <img src="${item.image}" alt="${item.title}" loading="lazy">
+          </div>
+          <div class="thumb-meta">
+            <span class="thumb-num">${padZero(idx + 1)}</span>
+            <span class="thumb-title">${item.title}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          toggleIndex(false);
+          render(idx, false);
+        });
+        indexGrid.appendChild(card);
+      });
+    }
+
+    // 一覧で現在表示中のカードに枠線ハイライトを付ける
+    function updateCurrentThumbHighlight() {
+      const cards = indexGrid.querySelectorAll(".thumb-card");
+      cards.forEach((card, idx) => {
+        card.classList.toggle("is-current", idx === currentIndex);
+      });
+    }
+
+    // 1枚表示 / 一覧表示の切り替え
+    function toggleIndex(open) {
+      isIndexOpen = open;
+      singleView.classList.toggle("is-hidden", isIndexOpen);
+      pagerNav.classList.toggle("is-hidden", isIndexOpen);
+      indexView.classList.toggle("is-hidden", !isIndexOpen);
+      indexToggleBtn.textContent = isIndexOpen ? "CLOSE" : "INDEX";
+      indexToggleBtn.setAttribute("aria-expanded", String(isIndexOpen));
+      if (isIndexOpen) {
+        updateCurrentThumbHighlight();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     }
 
     function render(index, animate = true) {
@@ -213,13 +383,27 @@
       }
     }
 
+    indexToggleBtn.addEventListener("click", () => toggleIndex(!isIndexOpen));
+
+    siteTitle.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (isIndexOpen) toggleIndex(false);
+      render(0, false);
+    });
+
     prevBtn.addEventListener("click", () => render(currentIndex - 1));
     nextBtn.addEventListener("click", () => render(currentIndex + 1));
 
     document.addEventListener("keydown", (e) => {
+      if (isIndexOpen) {
+        if (e.key === "Escape") toggleIndex(false);
+        return;
+      }
       if (e.key === "ArrowLeft") render(currentIndex - 1);
       if (e.key === "ArrowRight") render(currentIndex + 1);
     });
+
+    buildIndexGrid();
 
     const hashNum = parseInt(location.hash.replace("#", ""), 10);
     const initialIndex = (!isNaN(hashNum) && hashNum >= 1 && hashNum <= list.length)
