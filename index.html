@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARCHIVE NOTE</title>
+  <style>
+    :root {
+      --bg-color: #f8f8f8;
+      --surface-color: #ffffff;
+      --text-main: #2c2c2c;
+      --text-muted: #888888;
+      --border-color: #e2e2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.8;
+      letter-spacing: 0.04em;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .site-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .page-counter {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.1em;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .entry { opacity: 1; transition: opacity 0.25s ease; }
+    .entry.is-fading { opacity: 0; }
+
+    .photo-frame {
+      width: 100%;
+      background-color: var(--surface-color);
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .photo-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 60vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .caption { max-width: 640px; margin: 0 auto; width: 100%; }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .entry-title { font-size: 1.15rem; font-weight: 500; letter-spacing: 0.06em; }
+    .entry-meta { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.05em; }
+    .entry-text { font-size: 0.92rem; color: #444444; white-space: pre-wrap; }
+
+    nav {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 0 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      padding: 0.5rem 0;
+      transition: opacity 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) { opacity: 0.5; }
+    .nav-btn:disabled { color: #cccccc; cursor: default; }
+    .nav-hint { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.05em; }
+
+    @media (max-width: 600px) {
+      header { padding: 1.5rem 1.25rem 0.5rem; }
+      main { padding: 1rem 1.25rem 2rem; }
+      nav { padding: 0 1.25rem 2rem; }
+      .photo-frame { padding: 6px; margin-bottom: 1.5rem; }
+      .nav-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#1" class="site-title">ARCHIVE NOTE</a>
+    <div class="page-counter" id="counter">00 / 00</div>
+  </header>
+
+  <main>
+    <article class="entry" id="entry">
+      <div class="photo-frame">
+        <img id="photo" src="" alt="">
+      </div>
+      <div class="caption">
+        <div class="entry-header">
+          <h1 class="entry-title" id="title"></h1>
+          <span class="entry-meta" id="meta"></span>
+        </div>
+        <p class="entry-text" id="text"></p>
+      </div>
+    </article>
+  </main>
+
+  <nav aria-label="ページ移動">
+    <button class="nav-btn" id="prevBtn">← PREV</button>
+    <span class="nav-hint">← / → キーでも移動できます</span>
+    <button class="nav-btn" id="nextBtn">NEXT →</button>
+  </nav>
+
+  <!-- GitHub Actionsで自動生成されるデータファイル -->
+  <script src="data.js"></script>
+
+  <script>
+    const list = (typeof items !== "undefined" && Array.isArray(items)) ? items : [];
+    const entryEl = document.getElementById("entry");
+    const photoEl = document.getElementById("photo");
+    const titleEl = document.getElementById("title");
+    const metaEl = document.getElementById("meta");
+    const textEl = document.getElementById("text");
+    const counterEl = document.getElementById("counter");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    let currentIndex = 0;
+
+    function padZero(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function render(index, animate = true) {
+      if (list.length === 0 || index < 0 || index >= list.length) return;
+      currentIndex = index;
+      history.replaceState(null, "", `#${currentIndex + 1}`);
+
+      const updateContent = () => {
+        const item = list[currentIndex];
+        photoEl.src = item.image;
+        photoEl.alt = item.title;
+        titleEl.textContent = item.title;
+        metaEl.textContent = item.meta;
+        textEl.textContent = item.text;
+        counterEl.textContent = `${padZero(currentIndex + 1)} / ${padZero(list.length)}`;
+
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === list.length - 1;
+      };
+
+      if (animate) {
+        entryEl.classList.add("is-fading");
+        setTimeout(() => {
+          updateContent();
+          entryEl.classList.remove("is-fading");
+        }, 180);
+      } else {
+        updateContent();
+      }
+    }
+
+    prevBtn.addEventListener("click", () => render(currentIndex - 1));
+    nextBtn.addEventListener("click", () => render(currentIndex + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") render(currentIndex - 1);
+      if (e.key === "ArrowRight") render(currentIndex + 1);
+    });
+
+    const hashNum = parseInt(location.hash.replace("#", ""), 10);
+    const initialIndex = (!isNaN(hashNum) && hashNum >= 1 && hashNum <= list.length)
+      ? hashNum - 1
+      : 0;
+    render(initialIndex, false);
+  </script>
+
+</body>
+</html>
