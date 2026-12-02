@@ -30,14 +30,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate data.js
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Generate data.js and resize images
         run: python build.py
 
       - name: Prepare publish directory
-        run: |
-          mkdir -p _site
-          cp index.html data.js _site/
-          if [ -d images ]; then cp -r images _site/; fi
+        run: cp index.html _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
