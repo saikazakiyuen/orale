@@ -20,24 +20,22 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
-      - name: Install Pillow
-        run: pip install pillow
+      - name: Install dependencies
+        run: pip install Pillow
 
-      - name: Generate data.js and resize images
-        run: python build.py
-
-      - name: Prepare publish directory
-        run: cp index.html _site/
+      - name: Build site
+        run: |
+          python build.py
+          python build_tables.py
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
