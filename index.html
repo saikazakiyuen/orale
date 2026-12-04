@@ -74,6 +74,70 @@
       opacity: 0.65;
     }
 
+    /* 音声合成DBドロップダウン */
+    .db-menu {
+      position: relative;
+      display: inline-block;
+    }
+
+    .db-toggle {
+      background: var(--surface-color);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.85rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .db-toggle:hover {
+      background: var(--text-main);
+      color: var(--surface-color);
+      border-color: var(--text-main);
+    }
+
+    .db-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 180px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      z-index: 100;
+    }
+
+    .db-dropdown.open {
+      display: block;
+    }
+
+    .db-dropdown a {
+      display: block;
+      padding: 9px 14px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 12.5px;
+      border-bottom: 1px solid #efefef;
+      white-space: nowrap;
+    }
+
+    .db-dropdown a:last-child {
+      border-bottom: none;
+    }
+
+    .db-dropdown a:hover {
+      background: #f5f5f5;
+    }
+
+    .db-empty {
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
     /* 1枚表示エリア */
     main {
       flex: 1;
@@ -233,6 +297,7 @@
 
     @media (max-width: 600px) {
       header { padding: 1.5rem 1.25rem 0.5rem; }
+      .header-right { gap: 0.75rem; }
       main { padding: 1rem 1.25rem 2rem; }
       nav { padding: 0 1.25rem 2rem; }
       .index-view { padding: 1rem 1.25rem 3rem; }
@@ -240,60 +305,6 @@
       .index-grid { grid-template-columns: repeat(2, 1fr); gap: 1.25rem 0.75rem; }
       .nav-hint { display: none; }
     }
-.db-menu {
-  position: relative;
-  display: inline-block;
-}
-.db-toggle {
-  background: #ffffff;
-  color: #666666;
-  border: 1px solid #d4d4d4;
-  padding: 4px 12px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  font-family: inherit;
-}
-.db-toggle:hover {
-  background: #222222;
-  color: #ffffff;
-  border-color: #222222;
-}
-.db-dropdown {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  min-width: 180px;
-  background: #ffffff;
-  border: 1px solid #d4d4d4;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  z-index: 100;
-}
-.db-dropdown.open {
-  display: block;
-}
-.db-dropdown a {
-  display: block;
-  padding: 9px 14px;
-  color: #222222;
-  text-decoration: none;
-  font-size: 12.5px;
-  border-bottom: 1px solid #efefef;
-  white-space: nowrap;
-}
-.db-dropdown a:last-child {
-  border-bottom: none;
-}
-.db-dropdown a:hover {
-  background: #f5f5f5;
-}
-.db-empty {
-  padding: 9px 14px;
-  font-size: 12px;
-  color: #999999;
-}
-    
   </style>
 </head>
 <body>
@@ -303,10 +314,10 @@
     <div class="header-right">
       <div class="page-counter" id="counter">00 / 00</div>
       <button class="index-toggle-btn" id="indexToggleBtn" aria-expanded="false">INDEX</button>
-    </div>
-    <div class="db-menu">
-  <button type="button" id="db-toggle" class="db-toggle">音声合成DB</button>
-  <div id="db-dropdown" class="db-dropdown"></div>
+      <div class="db-menu">
+        <button type="button" id="db-toggle" class="db-toggle">音声合成DB</button>
+        <div id="db-dropdown" class="db-dropdown"></div>
+      </div>
     </div>
   </header>
 
@@ -339,6 +350,7 @@
 
   <!-- GitHub Actionsで自動生成されるデータファイル -->
   <script src="data.js"></script>
+  <script src="tables_data.js"></script>
 
   <script>
     const list = (typeof items !== "undefined" && Array.isArray(items)) ? items : [];
@@ -468,32 +480,31 @@
       ? hashNum - 1
       : 0;
     render(initialIndex, false);
+
+    // 音声合成DBメニュー
+    (() => {
+      const toggle = document.getElementById("db-toggle");
+      const dropdown = document.getElementById("db-dropdown");
+      const tables = window.ARCHIVE_TABLES || [];
+
+      if (tables.length === 0) {
+        dropdown.innerHTML = '<div class="db-empty">データがありません</div>';
+      } else {
+        dropdown.innerHTML = tables
+          .map((t) => `<a href="${t.url}">${t.title}</a>`)
+          .join("");
+      }
+
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle("open");
+      });
+
+      document.addEventListener("click", () => {
+        dropdown.classList.remove("open");
+      });
+    })();
   </script>
-  <script src="tables_data.js"></script>
-<script>
-  (() => {
-    const toggle = document.getElementById('db-toggle');
-    const dropdown = document.getElementById('db-dropdown');
-    const tables = window.ARCHIVE_TABLES || [];
-
-    if (tables.length === 0) {
-      dropdown.innerHTML = '<div class="db-empty">データがありません</div>';
-    } else {
-      dropdown.innerHTML = tables
-        .map((t) => `<a href="${t.url}">${t.title}</a>`)
-        .join('');
-    }
-
-    toggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dropdown.classList.toggle('open');
-    });
-
-    document.addEventListener('click', () => {
-      dropdown.classList.remove('open');
-    });
-  })();
-</script>
 
 </body>
 </html>
