@@ -31,12 +31,13 @@ jobs:
 
       - name: Install dependencies
         run: pip install Pillow
-
+        
       - name: Build site
         run: |
           python build.py
           python build_tables.py
-
+          cp index.html _site/
+          
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
