@@ -92,7 +92,7 @@ def csv_to_html(csv_path: Path, title: str) -> str:
     # 種別プルダウン生成
     type_options_list = ['            <option value="">すべての種別</option>']
     if has_blank_type:
-        type_options_list.append('            <option value="__NONE__">普通（種別なし）</option>')
+        type_options_list.append('            <option value="__NONE__">（種別なし）</option>')
     for t, _ in type_counts.most_common():
         type_options_list.append(f'            <option value="{html.escape(t)}">{html.escape(t)}</option>')
     type_options = "\n".join(type_options_list)
